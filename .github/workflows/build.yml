@@ -53,8 +53,8 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          # Unique artifact name per OS + Python version + run
-          name: csvtojson-${{ runner.os }}-py${{ matrix.python-version }}-${{ github.run_number }}-${{ github.run_attempt }}
+          # Fixed artifact name per OS + Python version
+          name: csvtojson-${{ runner.os }}-py${{ matrix.python-version }}
           path: release/
 
   release:
@@ -65,13 +65,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      # Download all artifacts for this workflow run
-      - name: Download all build artifacts
+      # Download all artifacts explicitly
+      - name: Download Windows build (Python 3.12)
         uses: actions/download-artifact@v4
         with:
+          name: csvtojson-Windows-py3.12
           path: release/
-          # Wildcard pattern to get all artifacts from the build jobs
-          name: csvtojson-*
+      - name: Download Windows build (Python 3.11)
+        uses: actions/download-artifact@v4
+        with:
+          name: csvtojson-Windows-py3.11
+          path: release/
+      - name: Download macOS build (Python 3.12)
+        uses: actions/download-artifact@v4
+        with:
+          name: csvtojson-macos-latest-py3.12
+          path: release/
+      - name: Download macOS build (Python 3.11)
+        uses: actions/download-artifact@v4
+        with:
+          name: csvtojson-macos-latest-py3.11
+          path: release/
+      - name: Download Ubuntu build (Python 3.12)
+        uses: actions/download-artifact@v4
+        with:
+          name: csvtojson-ubuntu-latest-py3.12
+          path: release/
+      - name: Download Ubuntu build (Python 3.11)
+        uses: actions/download-artifact@v4
+        with:
+          name: csvtojson-ubuntu-latest-py3.11
+          path: release/
 
       - name: List release folder (debug)
         shell: bash
