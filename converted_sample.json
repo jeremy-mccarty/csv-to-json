@@ -1,0 +1,127 @@
+[
+    {
+        "Bird": "Sparrow",
+        "Number": "42",
+        "Color": "Red"
+    },
+    {
+        "Bird": "Robin",
+        "Number": "87",
+        "Color": "Blue"
+    },
+    {
+        "Bird": "Finch",
+        "Number": "19",
+        "Color": "Green"
+    },
+    {
+        "Bird": "Crow",
+        "Number": "56",
+        "Color": "Yellow"
+    },
+    {
+        "Bird": "Blue Jay",
+        "Number": "33",
+        "Color": "Orange"
+    },
+    {
+        "Bird": "Cardinal",
+        "Number": "75",
+        "Color": "Purple"
+    },
+    {
+        "Bird": "Goldfinch",
+        "Number": "28",
+        "Color": "Red"
+    },
+    {
+        "Bird": "Hawk",
+        "Number": "61",
+        "Color": "Blue"
+    },
+    {
+        "Bird": "Eagle",
+        "Number": "95",
+        "Color": "Green"
+    },
+    {
+        "Bird": "Woodpecker",
+        "Number": "12",
+        "Color": "Yellow"
+    },
+    {
+        "Bird": "Swallow",
+        "Number": "49",
+        "Color": "Orange"
+    },
+    {
+        "Bird": "Oriole",
+        "Number": "3",
+        "Color": "Purple"
+    },
+    {
+        "Bird": "Kingfisher",
+        "Number": "88",
+        "Color": "Red"
+    },
+    {
+        "Bird": "Falcon",
+        "Number": "24",
+        "Color": "Blue"
+    },
+    {
+        "Bird": "Canary",
+        "Number": "67",
+        "Color": "Green"
+    },
+    {
+        "Bird": "Pigeon",
+        "Number": "8",
+        "Color": "Yellow"
+    },
+    {
+        "Bird": "Seagull",
+        "Number": "51",
+        "Color": "Orange"
+    },
+    {
+        "Bird": "Pelican",
+        "Number": "99",
+        "Color": "Purple"
+    },
+    {
+        "Bird": "Owl",
+        "Number": "15",
+        "Color": "Red"
+    },
+    {
+        "Bird": "Hummingbird",
+        "Number": "73",
+        "Color": "Blue"
+    },
+    {
+        "Bird": "Parrot",
+        "Number": "39",
+        "Color": "Green"
+    },
+    {
+        "Bird": "Mockingbird",
+        "Number": "60",
+        "Color": "Yellow"
+    },
+    {
+        "Bird": "Dove",
+        "Number": "27",
+        "Color": "Orange"
+    },
+    {
+        "Bird": "Wren",
+        "Number": "82",
+        "Color": "Purple"
+    },
+    {
+        "Bird": "Heron",
+        "Number": "44",
+        "Color": "Red"
+    }
+]
