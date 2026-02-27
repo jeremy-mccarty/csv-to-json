@@ -1,84 +1,65 @@
-name: Build CSVtoJSON
+name: Build & Release CSV→JSON App
 
 on:
   push:
+    tags:
+      - 'v*'   # Only run for tags starting with v, e.g., v1.0.0
+  pull_request:
     branches:
       - main
-    tags:
-      - 'v*.*.*'
-  workflow_dispatch:
-
-permissions:
-  contents: write  # needed for release creation
 
 jobs:
   build:
-    name: Build Executables
+    name: Build on ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: [3.12, 3.11]
 
     steps:
-      # 1️⃣ Checkout repository
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
 
-      # 2️⃣ Set up Python
-      - name: Set up Python
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v4
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python-version }}
 
-      # 3️⃣ Install dependencies
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install sv_ttk pyinstaller
+          pip install -r requirements.txt
+          pip install pyinstaller
 
-      # 4️⃣ Clean previous builds (cross-platform)
-      - name: Clean previous builds
-        shell: bash
+      - name: Build executable
         run: |
-          rm -rf dist/ build/ release/
-
-      # 5️⃣ Build executable
-      - name: Build CSVtoJSON executable
-        shell: bash
-        run: |
+          mkdir -p release
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
+          cp dist/CSVtoJSON* release/ || true
 
-      # 6️⃣ Prepare release folder
-      - name: Prepare release folder
-        shell: bash
-        run: |
-          mkdir -p release/${{ matrix.os }}
-          cp dist/CSVtoJSON* release/${{ matrix.os }}/
-
-      # 7️⃣ Upload artifact
-      - name: Upload release artifacts
-        uses: actions/upload-artifact@v4
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v3
         with:
-          name: CSVtoJSON-${{ matrix.os }}
-          path: release/${{ matrix.os }}/
+          name: csvtojson-build
+          path: release/
 
   release:
     name: Create GitHub Release
     needs: build
     runs-on: ubuntu-latest
     steps:
-      # 1️⃣ Download artifacts from build job
       - name: Download artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v3
         with:
-          path: release-artifacts
+          name: csvtojson-build
+          path: release/
 
-      # 2️⃣ Create GitHub Release
-      - name: Create GitHub Release
+      - name: Create GitHub release
         uses: ncipollo/release-action@v1
         with:
           tag: ${{ github.ref_name }}
-          name: Release ${{ github.ref_name }}
-          artifacts: release-artifacts/**/*
-          generateReleaseNotes: true
-          skipIfReleaseExists: true
+          name: CSV→JSON Release ${{ github.ref_name }}
+          body: "Automated release from GitHub Actions for tag ${{ github.ref_name }}"
+          artifacts: release/*
+          token: ${{ secrets.GITHUB_TOKEN }}
