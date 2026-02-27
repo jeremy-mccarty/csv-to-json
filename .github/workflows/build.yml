@@ -9,13 +9,9 @@ on:
       - main
 
 jobs:
-  build:
-    name: Build on ${{ matrix.os }} / Python ${{ matrix.python-version }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: [3.12, 3.11]
+  build-and-release:
+    name: Build & Release CSV→JSON
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
@@ -24,88 +20,55 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: 3.12
 
-      - name: Clear previous build folders
-        shell: bash
-        run: |
-          echo "Cleaning old build folders..."
-          rm -rf dist/ build/ release/ || true
+      - name: Clean old build folders
+        run: rm -rf dist/ build/ release/ || true
 
       - name: Install dependencies
-        shell: bash
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pyinstaller==6.19.0
 
-      - name: Build executable
-        shell: bash
-        run: |
-          mkdir -p release
-          pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            cp dist/CSVtoJSON.exe release/
-          else
-            cp dist/CSVtoJSON* release/
-          fi
+      - name: Create release folder
+        run: mkdir -p release
 
-      - name: Upload build artifact
+      # ---------------- Windows Build ----------------
+      - name: Build Windows executable
+        if: runner.os == 'Windows'
+        run: |
+          pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
+          cp dist/CSVtoJSON.exe release/
+
+      # ---------------- macOS Build ----------------
+      - name: Build macOS executable
+        if: runner.os == 'macOS'
+        run: |
+          pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
+          cp dist/CSVtoJSON release/
+
+      # ---------------- Linux Build ----------------
+      - name: Build Linux executable
+        if: runner.os == 'Linux'
+        run: |
+          pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
+          cp dist/CSVtoJSON release/
+
+      - name: List release folder
+        run: ls -l release/
+
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          # Fixed artifact name per OS + Python version
-          name: csvtojson-${{ runner.os }}-py${{ matrix.python-version }}
+          name: csvtojson-release
           path: release/
-
-  release:
-    name: Create GitHub Release
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-
-      # Download all artifacts explicitly
-      - name: Download Windows build (Python 3.12)
-        uses: actions/download-artifact@v4
-        with:
-          name: csvtojson-Windows-py3.12
-          path: release/
-      - name: Download Windows build (Python 3.11)
-        uses: actions/download-artifact@v4
-        with:
-          name: csvtojson-Windows-py3.11
-          path: release/
-      - name: Download macOS build (Python 3.12)
-        uses: actions/download-artifact@v4
-        with:
-          name: csvtojson-macos-latest-py3.12
-          path: release/
-      - name: Download macOS build (Python 3.11)
-        uses: actions/download-artifact@v4
-        with:
-          name: csvtojson-macos-latest-py3.11
-          path: release/
-      - name: Download Ubuntu build (Python 3.12)
-        uses: actions/download-artifact@v4
-        with:
-          name: csvtojson-ubuntu-latest-py3.12
-          path: release/
-      - name: Download Ubuntu build (Python 3.11)
-        uses: actions/download-artifact@v4
-        with:
-          name: csvtojson-ubuntu-latest-py3.11
-          path: release/
-
-      - name: List release folder (debug)
-        shell: bash
-        run: ls -l release/
 
       - name: Create GitHub release
         uses: ncipollo/release-action@v1
         with:
           tag: ${{ github.ref_name }}
           name: CSV→JSON Release ${{ github.ref_name }}
-          body: "Automated release from GitHub Actions for tag ${{ github.ref_name }}"
+          body: Automated release from GitHub Actions
           artifacts: release/*
           token: ${{ secrets.GITHUB_TOKEN }}
