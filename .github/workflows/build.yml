@@ -3,7 +3,7 @@ name: Build & Release CSV→JSON App
 on:
   push:
     tags:
-      - 'v*'   # Only run for version tags like v1.0.2
+      - 'v*'   # Only run for version tags like v1.0.0
   pull_request:
     branches:
       - main
@@ -27,25 +27,26 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Clear previous build folders
+        shell: bash
         run: |
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            rmdir /s /q dist build release
-          else
-            rm -rf dist/ build/ release/
-          fi || true
+          echo "Cleaning old build folders..."
+          rm -rf dist/ build/ release/ || true
 
       - name: Install dependencies
+        shell: bash
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pyinstaller==6.19.0
 
       - name: Build executable
+        shell: bash
         run: |
           mkdir -p release
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
+          # Copy executable to release folder
           if [[ "$RUNNER_OS" == "Windows" ]]; then
-            copy dist\CSVtoJSON.exe release\
+            cp dist/CSVtoJSON.exe release/
           else
             cp dist/CSVtoJSON* release/
           fi
@@ -53,7 +54,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          # Unique artifact name per job + run to avoid conflicts
+          # Unique artifact name per OS + run to prevent conflicts
           name: csvtojson-build-${{ runner.os }}-${{ github.run_number }}-${{ github.run_attempt }}
           path: release/
 
@@ -70,6 +71,10 @@ jobs:
         with:
           path: release/
           name: csvtojson-build-*
+
+      - name: List release folder (debug)
+        shell: bash
+        run: ls -l release/
 
       - name: Create GitHub release
         uses: ncipollo/release-action@v1
