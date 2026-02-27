@@ -3,7 +3,7 @@ name: Build & Release CSV→JSON App
 on:
   push:
     tags:
-      - 'v*'  # Trigger on version tags like v1.0.4
+      - 'v*'  # Trigger on version tags like v1.0.5
 
 jobs:
   build:
@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: 3.12
 
-      # ---------------- Clean previous build folders ----------------
+      # ---------------- Clean old build folders ----------------
       - name: Clean old build folders (Linux/macOS)
         if: runner.os != 'Windows'
         run: rm -rf dist/ build/ release/ AppDir || true
@@ -32,7 +32,6 @@ jobs:
         run: Remove-Item -Recurse -Force dist,build,release -ErrorAction SilentlyContinue
         shell: powershell
 
-      # ---------------- Install dependencies ----------------
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -46,11 +45,27 @@ jobs:
       - name: Build Linux AppImage
         if: runner.os == 'Linux'
         run: |
+          # Build with PyInstaller
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-          wget https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
-          chmod +x linuxdeploy-x86_64.AppImage
+
+          # Prepare AppDir structure
           mkdir -p AppDir/usr/bin
           cp dist/CSVtoJSON AppDir/usr/bin/
+
+          # Minimal .desktop file
+          mkdir -p AppDir/usr/share/applications
+          echo "[Desktop Entry]
+          Name=CSVtoJSON
+          Exec=CSVtoJSON
+          Terminal=true
+          Type=Application
+          Categories=Utility;" > AppDir/usr/share/applications/CSVtoJSON.desktop
+
+          # Download linuxdeploy AppImage
+          wget https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          chmod +x linuxdeploy-x86_64.AppImage
+
+          # Create AppImage
           ./linuxdeploy-x86_64.AppImage --appdir AppDir --output appimage
           mv CSVtoJSON*.AppImage release/CSVtoJSON-linux.AppImage
 
@@ -62,15 +77,15 @@ jobs:
           copy dist\CSVtoJSON.exe release\CSVtoJSON-Windows.exe
         shell: powershell
 
-      # ---------------- macOS build (.app) ----------------
+      # ---------------- macOS build (.app/.binary) ----------------
       - name: Build macOS executable
         if: runner.os == 'macOS'
         run: |
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
           cp dist/CSVtoJSON release/CSVtoJSON-macOS
-          
+
       # ---------------- Upload artifacts ----------------
-      - name: Upload build artifact
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: csvtojson-${{ runner.os }}
@@ -112,6 +127,6 @@ jobs:
         with:
           tag: ${{ github.ref_name }}
           name: CSV→JSON Release ${{ github.ref_name }}
-          body: Automated release including Linux AppImage, Windows .exe, and macOS build
+          body: Automated release including Linux AppImage, Windows .exe, and macOS binary
           artifacts: release/*
-          token: ${{ secrets.GH_PAT }}   # Fine-grained token with Contents: Read & Write
+          token: ${{ secrets.GH_PAT }}  # Fine-grained token with Contents: Read & Write + Actions: Read & Write
