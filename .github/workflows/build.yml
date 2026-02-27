@@ -3,7 +3,7 @@ name: Build & Release CSV→JSON App
 on:
   push:
     tags:
-      - 'v*'   # Only run for tags starting with v, e.g., v1.0.0
+      - 'v*'   # Only run for tags starting with v, e.g., v1.0.2
   pull_request:
     branches:
       - main
@@ -30,17 +30,23 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pyinstaller
+          pip install pyinstaller==6.19.0
 
       - name: Build executable
         run: |
           mkdir -p release
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-          cp dist/CSVtoJSON* release/ || true
+          # Copy executable to release folder; use cross-platform command
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            copy dist\CSVtoJSON.exe release\
+          else
+            cp dist/CSVtoJSON* release/
+          fi
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
+          # Add the run_id to artifact name to avoid conflicts
           name: csvtojson-build-${{ github.run_id }}
           path: release/
 
@@ -52,7 +58,8 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@v3
         with:
-          name: csvtojson-build
+          # Match the unique artifact name
+          name: csvtojson-build-${{ github.run_id }}
           path: release/
 
       - name: Create GitHub release
