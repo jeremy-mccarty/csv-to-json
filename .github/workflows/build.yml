@@ -42,7 +42,7 @@ jobs:
       - name: Create release folder
         run: mkdir -p release
 
-      # ---------------- Build executable ----------------
+      # ---------------- Build executables ----------------
       - name: Build Linux/macOS executable
         if: runner.os != 'Windows'
         run: |
@@ -53,14 +53,14 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-          copy dist\CSVtoJSON.exe release\CSVtoJSON-windows.exe
+          copy dist\CSVtoJSON.exe release\CSVtoJSON-Windows.exe
         shell: powershell
 
-      # ---------------- Upload artifact ----------------
+      # ---------------- Upload artifacts ----------------
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: csvtojson-${{ runner.os }}
+          name: csvtojson-${{ runner.os }}   # Matches runner.os for download
           path: release/
 
   release:
@@ -75,19 +75,19 @@ jobs:
       - name: Download Linux artifact
         uses: actions/download-artifact@v4
         with:
-          name: csvtojson-ubuntu-latest
+          name: csvtojson-Linux
           path: release/
 
       - name: Download Windows artifact
         uses: actions/download-artifact@v4
         with:
-          name: csvtojson-windows-latest
+          name: csvtojson-Windows
           path: release/
 
       - name: Download macOS artifact
         uses: actions/download-artifact@v4
         with:
-          name: csvtojson-macos-latest
+          name: csvtojson-macOS
           path: release/
 
       - name: List all release artifacts
