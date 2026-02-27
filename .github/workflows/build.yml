@@ -81,3 +81,4 @@ jobs:
           name: Release ${{ github.ref_name }}
           artifacts: release-artifacts/**/*
           generateReleaseNotes: true
+          skipIfReleaseExists: true
