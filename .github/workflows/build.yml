@@ -21,7 +21,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Set up Python ${{ matrix.python-version }}
+      - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: ${{ matrix.python-version }}
@@ -50,11 +50,11 @@ jobs:
             cp dist/CSVtoJSON* release/
           fi
 
-      - name: Upload build artifacts
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          # UNIQUE artifact name per OS + Python + run
-          name: csvtojson-build-${{ runner.os }}-py${{ matrix.python-version }}-${{ github.run_number }}-${{ github.run_attempt }}
+          # Unique artifact name per OS + Python version + run
+          name: csvtojson-${{ runner.os }}-py${{ matrix.python-version }}-${{ github.run_number }}-${{ github.run_attempt }}
           path: release/
 
   release:
@@ -65,12 +65,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      # Download all OS/Python artifacts using wildcard
+      # Download all artifacts for this workflow run
       - name: Download all build artifacts
         uses: actions/download-artifact@v4
         with:
           path: release/
-          name: csvtojson-build-*
+          # Wildcard pattern to get all artifacts from the build jobs
+          name: csvtojson-*
 
       - name: List release folder (debug)
         shell: bash
