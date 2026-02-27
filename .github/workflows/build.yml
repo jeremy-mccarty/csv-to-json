@@ -3,27 +3,33 @@ name: Build & Release CSV→JSON App
 on:
   push:
     tags:
-      - 'v*'   # Only run for version tags like v1.0.0
-  pull_request:
-    branches:
-      - main
+      - 'v*'   # Only run on version tags like v1.0.2
 
 jobs:
-  build-and-release:
-    name: Build & Release CSV→JSON
-    runs-on: ubuntu-latest
+  build:
+    name: Build on ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: [3.12]
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Set up Python
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v4
         with:
-          python-version: 3.12
+          python-version: ${{ matrix.python-version }}
 
       - name: Clean old build folders
-        run: rm -rf dist/ build/ release/ || true
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            rmdir /s /q dist build release || exit 0
+          else
+            rm -rf dist/ build/ release/ || true
+          fi
 
       - name: Install dependencies
         run: |
@@ -34,35 +40,53 @@ jobs:
       - name: Create release folder
         run: mkdir -p release
 
-      # ---------------- Windows Build ----------------
-      - name: Build Windows executable
-        if: runner.os == 'Windows'
+      - name: Build executable
         run: |
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-          cp dist/CSVtoJSON.exe release/
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            copy dist\CSVtoJSON.exe release\CSVtoJSON-windows.exe
+          elif [[ "$RUNNER_OS" == "macOS" ]]; then
+            cp dist/CSVtoJSON release/CSVtoJSON-macos
+          else
+            cp dist/CSVtoJSON release/CSVtoJSON-linux
+          fi
 
-      # ---------------- macOS Build ----------------
-      - name: Build macOS executable
-        if: runner.os == 'macOS'
-        run: |
-          pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-          cp dist/CSVtoJSON release/
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          # Unique artifact per OS + Python version to avoid conflicts
+          name: csvtojson-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: release/
 
-      # ---------------- Linux Build ----------------
-      - name: Build Linux executable
-        if: runner.os == 'Linux'
-        run: |
-          pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-          cp dist/CSVtoJSON release/
+  release:
+    name: Create GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Download each artifact explicitly
+      - name: Download Linux build
+        uses: actions/download-artifact@v4
+        with:
+          name: csvtojson-ubuntu-latest-py3.12
+          path: release/
+
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: csvtojson-windows-latest-py3.12
+          path: release/
+
+      - name: Download macOS build
+        uses: actions/download-artifact@v4
+        with:
+          name: csvtojson-macos-latest-py3.12
+          path: release/
 
       - name: List release folder
         run: ls -l release/
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: csvtojson-release
-          path: release/
 
       - name: Create GitHub release
         uses: ncipollo/release-action@v1
@@ -71,4 +95,4 @@ jobs:
           name: CSV→JSON Release ${{ github.ref_name }}
           body: Automated release from GitHub Actions
           artifacts: release/*
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GH_PAT }}
