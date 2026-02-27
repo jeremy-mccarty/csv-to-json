@@ -1,119 +1,69 @@
-name: CSV→JSON App CI/CD
+name: Build CSVtoJSON
 
+# Trigger on pushes to main branch or when a tag is pushed
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  release:
-    types: [created]
+    branches:
+      - main
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+# Required token permissions for release creation
+permissions:
+  contents: write
 
 jobs:
-  setup:
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.get_version.outputs.version }}
-    steps:
-      - uses: actions/checkout@v3
-      - name: Get version from Git tag
-        id: get_version
-        run: |
-          VERSION=$(git describe --tags --abbrev=0 || echo "v0.0.0")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+  build:
+    name: Build Executables
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
 
-  build-windows:
-    runs-on: windows-latest
-    needs: setup
     steps:
-      - uses: actions/checkout@v3
+      # 1️⃣ Checkout repo
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2️⃣ Set up Python
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: '3.12'
+
+      # 3️⃣ Install dependencies
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pyinstaller sv_ttk
-      - name: Build Windows exe
+          pip install sv_ttk pyinstaller
+
+      # 4️⃣ Build executable
+      - name: Build CSVtoJSON executable
         run: |
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-      - name: Rename exe with version
-        run: |
-          mv dist/CSVtoJSON.exe dist/CSVtoJSON-${{ needs.setup.outputs.version }}-Windows.exe
-      - name: Upload Windows artifact
+
+      # 5️⃣ Upload artifact
+      - name: Upload executable artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CSVtoJSON-Windows
-          path: dist/CSVtoJSON-${{ needs.setup.outputs.version }}-Windows.exe
-
-  build-linux:
-    runs-on: ubuntu-latest
-    needs: setup
-    steps:
-      - uses: actions/checkout@v3
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.12'
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install pyinstaller sv_ttk
-      - name: Build Linux binary
-        run: |
-          pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-      - name: Rename Linux binary with version
-        run: |
-          mv dist/CSVtoJSON dist/CSVtoJSON-${{ needs.setup.outputs.version }}-Linux
-      - name: Upload Linux artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: CSVtoJSON-Linux
-          path: dist/CSVtoJSON-${{ needs.setup.outputs.version }}-Linux
-
-  build-macos:
-    runs-on: macos-latest
-    needs: setup
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
-        with:
-          python-version: '3.12'
-      - run: |
-          python -m pip install --upgrade pip
-          pip install pyinstaller sv_ttk
-      - run: |
-          pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-      - run: |
-          mv dist/CSVtoJSON dist/CSVtoJSON-${{ needs.setup.outputs.version }}-macOS
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CSVtoJSON-macOS
-          path: dist/CSVtoJSON-${{ needs.setup.outputs.version }}-macOS
+          name: CSVtoJSON-${{ matrix.os }}
+          path: dist/CSVtoJSON*
 
   release:
+    name: Create GitHub Release
+    needs: build
     runs-on: ubuntu-latest
-    needs: [build-windows, build-linux, build-macos]
     steps:
-      - uses: actions/checkout@v3
-      - name: Download Windows artifact
+      - name: Download artifacts from build
         uses: actions/download-artifact@v4
         with:
-          name: CSVtoJSON-Windows
-          path: release/
-      - name: Download Linux artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: CSVtoJSON-Linux
-          path: release/
-      - name: Download macOS artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: CSVtoJSON-macOS
-          path: release/
+          path: release-artifacts
+
       - name: Create GitHub Release
         uses: ncipollo/release-action@v1
         with:
           tag: ${{ github.ref_name }}
-          name: CSV→JSON App ${{ github.ref_name }}
-          artifacts: release/*
+          name: Release ${{ github.ref_name }}
+          artifacts: release-artifacts/*
+          generate_release_notes: true
