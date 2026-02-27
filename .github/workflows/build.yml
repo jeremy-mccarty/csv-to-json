@@ -44,7 +44,6 @@ jobs:
         run: |
           mkdir -p release
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-          # Copy executable to release folder
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             cp dist/CSVtoJSON.exe release/
           else
@@ -54,8 +53,8 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          # Unique artifact name per OS + run to prevent conflicts
-          name: csvtojson-build-${{ runner.os }}-${{ github.run_number }}-${{ github.run_attempt }}
+          # UNIQUE artifact name per OS + Python + run
+          name: csvtojson-build-${{ runner.os }}-py${{ matrix.python-version }}-${{ github.run_number }}-${{ github.run_attempt }}
           path: release/
 
   release:
@@ -66,7 +65,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Download artifacts from all OS builds
+      # Download all OS/Python artifacts using wildcard
+      - name: Download all build artifacts
         uses: actions/download-artifact@v3
         with:
           path: release/
