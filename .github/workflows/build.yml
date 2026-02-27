@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write  # needed for release creation
 
 jobs:
   build:
@@ -20,7 +20,7 @@ jobs:
         os: [windows-latest, ubuntu-latest, macos-latest]
 
     steps:
-      # 1️⃣ Checkout repo
+      # 1️⃣ Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -36,18 +36,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install sv_ttk pyinstaller
 
-      # 4️⃣ Clean previous builds
+      # 4️⃣ Clean previous builds (cross-platform)
       - name: Clean previous builds
+        shell: bash
         run: |
           rm -rf dist/ build/ release/
 
       # 5️⃣ Build executable
       - name: Build CSVtoJSON executable
+        shell: bash
         run: |
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
 
       # 6️⃣ Prepare release folder
       - name: Prepare release folder
+        shell: bash
         run: |
           mkdir -p release/${{ matrix.os }}
           cp dist/CSVtoJSON* release/${{ matrix.os }}/
