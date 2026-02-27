@@ -68,7 +68,9 @@ class HomeView(ttk.Frame):
         csv_frame.columnconfigure(0, weight=1)
 
         # CSV Frame Label and Text Area
-        ttk.Label(csv_frame, text="File Contents:").grid(row=0, column=0, sticky="w")
+        self.fields = tk.StringVar()
+        self.fields.set("File Contents:")
+        ttk.Label(csv_frame, textvariable=self.fields).grid(row=0, column=0, sticky="w")
         self.csv_text_area = tk.Text(csv_frame, wrap="word")
         self.csv_text_area.grid(row=1, column=0, sticky="nsew")
 
@@ -113,6 +115,12 @@ class HomeView(ttk.Frame):
             return
         try:
             with open(file_path, "r", newline="", encoding="utf-8") as csv_file:
+
+                # Read in the fields of the CSV to show in the header
+                fields = csv_file.readline()
+                fields = fields[:-1]
+
+                # Then reread the file and process it
                 contents = csv_file.read()
                 csv_file.seek(0)
                 reader = csv.DictReader(csv_file)
@@ -123,6 +131,7 @@ class HomeView(ttk.Frame):
 
         # Show the original csv
         self.csv_path.set(file_path)
+        self.fields.set(f"File Contents: {fields}")
         self.log(f"Opened {file_path}")
 
         self.csv_text_area.delete("1.0", tk.END)
