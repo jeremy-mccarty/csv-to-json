@@ -1,6 +1,5 @@
 name: Build CSVtoJSON
 
-# Trigger on main branch pushes or tags
 on:
   push:
     branches:
@@ -10,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write  # needed for release creation
+  contents: write
 
 jobs:
   build:
@@ -37,27 +36,36 @@ jobs:
           python -m pip install --upgrade pip
           pip install sv_ttk pyinstaller
 
-      # 4️⃣ Build executable
+      # 4️⃣ Clean previous builds
+      - name: Clean previous builds
+        run: |
+          rm -rf dist/ build/ release/
+
+      # 5️⃣ Build executable
       - name: Build CSVtoJSON executable
         run: |
-          # Remove previous builds to avoid committing them
-          rm -rf dist/ build/
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
 
-      # 5️⃣ Upload artifact
-      - name: Upload executable artifact
+      # 6️⃣ Prepare release folder
+      - name: Prepare release folder
+        run: |
+          mkdir -p release/${{ matrix.os }}
+          cp dist/CSVtoJSON* release/${{ matrix.os }}/
+
+      # 7️⃣ Upload artifact
+      - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
           name: CSVtoJSON-${{ matrix.os }}
-          path: dist/CSVtoJSON*
+          path: release/${{ matrix.os }}/
 
   release:
     name: Create GitHub Release
     needs: build
     runs-on: ubuntu-latest
     steps:
-      # 1️⃣ Download built artifacts
-      - name: Download artifacts from build
+      # 1️⃣ Download artifacts from build job
+      - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
           path: release-artifacts
@@ -68,5 +76,5 @@ jobs:
         with:
           tag: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
-          artifacts: release-artifacts/*
+          artifacts: release-artifacts/**/*
           generate_release_notes: true
