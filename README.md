@@ -17,6 +17,18 @@ A simple Python application to convert CSV files to JSON format with a preview a
 * Dark/Light theme support via sv_ttk.
 * Works on Windows, Linux, and macOS.
 
+## Using the Executable
+
+- Download the latest release for your OS from the [Releases page](https://github.com/jeremy-mccarty/csv-to-json/releases).  
+- Run the executable; no Python installation required.
+
+## Usage
+
+1. Click **Select CSV File** to pick your `.csv`.  
+2. Click **Select Output JSON File** to pick a location for `.json`.  
+3. Click **Convert CSV → JSON** to perform the conversion.  
+4. Check the **Output Log** for messages or errors.
+
 ## Installation
 
 1. Clone the repository:
@@ -58,16 +70,6 @@ With the virtual environment active, run:
 python app/main.py
 ```
 
-## Usage
-
-1. Open the app.
-2. Click "Select CSV File" to choose a CSV file.
-3. The CSV content will display in the "File Contents" area.
-4. Preview the converted JSON in the "Result Preview" area.
-5. Click "Select Output JSON File" to choose a save location.
-6. Click "Convert CSV → JSON" to save the file.
-7. Review messages in the "Output Log".
-
 ## Building Executables
 
 You can create a standalone executable using PyInstaller:
@@ -80,13 +82,14 @@ The executable will be located in the "dist" folder.
 
 ## GitHub Actions Auto-Build
 
-CI/CD workflow automatically builds executables for Windows, Linux, and macOS.
+## GitHub Actions Auto-Build
 
-Build artifacts are attached to GitHub releases.
+- Whenever a tag like `v1.0.0` is pushed, GitHub Actions will:
+  1. Build standalone executables for Windows, macOS, and Linux.  
+  2. Upload them as artifacts.  
+  3. Create a GitHub release with the executables attached.  
 
-Tags like v1.0.0 trigger automatic releases.
-
-The workflow uses pyinstaller and ncipollo/release-action.
+- The badge above reflects the **latest workflow status**.
 
 ## Release Guide
 
