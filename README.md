@@ -1,7 +1,15 @@
 
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)  
-[![CI/CD](https://github.com/jeremy-mccarty/csv-to-json/actions/workflows/build.yml/badge.svg)](https://github.com/jeremy-mccarty/csv-to-json/actions/workflows/build.yml)  
-[![Release](https://img.shields.io/github/v/release/jeremy-mccarty/csv-to-json?sort=semver)](https://github.com/jeremy-mccarty/csv-to-json/releases)  
+[![Latest Release](https://img.shields.io/github/v/release/jeremy-mccarty/csv-to-json?logo=github&label=Release&color=blue)](https://github.com/jeremy-mccarty/csv-to-json/releases/latest)
+[![CI/CD](https://github.com/jeremy-mccarty/csv-to-json/actions/workflows/build.yml/badge.svg)](https://github.com/jeremy-mccarty/csv-to-json/actions/workflows/build.yml)
+
+## Downloads
+
+[![Download Linux](https://img.shields.io/badge/Download-Linux-blue?logo=linux)](https://github.com/jeremy-mccarty/csv-to-json/releases/latest)
+[![Download Windows](https://img.shields.io/badge/Download-Windows-brightgreen?logo=windows)](https://github.com/jeremy-mccarty/csv-to-json/releases/latest)
+[![Download macOS](https://img.shields.io/badge/Download-macOS-lightgrey?logo=apple)](https://github.com/jeremy-mccarty/csv-to-json/releases/latest)
+
+Convert CSV files to JSON easily across Linux, Windows, and macOS.
 
 # CSV → JSON Converter
 
