@@ -9,76 +9,111 @@ on:
     types: [created]
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.get_version.outputs.version }}
     steps:
       - uses: actions/checkout@v3
+      - name: Get version from Git tag
+        id: get_version
+        run: |
+          VERSION=$(git describe --tags --abbrev=0 || echo "v0.0.0")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
 
+  build-windows:
+    runs-on: windows-latest
+    needs: setup
+    steps:
+      - uses: actions/checkout@v3
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: '3.12'
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller sv_ttk
-
       - name: Build Windows exe
         run: |
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-
+      - name: Rename exe with version
+        run: |
+          mv dist/CSVtoJSON.exe dist/CSVtoJSON-${{ needs.setup.outputs.version }}-Windows.exe
       - name: Upload Windows artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
-          name: CSVtoJSON-windows
-          path: dist/CSVtoJSON.exe
+          name: CSVtoJSON-Windows
+          path: dist/CSVtoJSON-${{ needs.setup.outputs.version }}-Windows.exe
 
   build-linux:
     runs-on: ubuntu-latest
+    needs: setup
     steps:
       - uses: actions/checkout@v3
-
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: '3.12'
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller sv_ttk
-
       - name: Build Linux binary
         run: |
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
-
+      - name: Rename Linux binary with version
+        run: |
+          mv dist/CSVtoJSON dist/CSVtoJSON-${{ needs.setup.outputs.version }}-Linux
       - name: Upload Linux artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
-          name: CSVtoJSON-linux
-          path: dist/CSVtoJSON
+          name: CSVtoJSON-Linux
+          path: dist/CSVtoJSON-${{ needs.setup.outputs.version }}-Linux
+
+  build-macos:
+    runs-on: macos-latest
+    needs: setup
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller sv_ttk
+      - run: |
+          pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
+      - run: |
+          mv dist/CSVtoJSON dist/CSVtoJSON-${{ needs.setup.outputs.version }}-macOS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CSVtoJSON-macOS
+          path: dist/CSVtoJSON-${{ needs.setup.outputs.version }}-macOS
 
   release:
     runs-on: ubuntu-latest
-    needs: [build-windows, build-linux]
+    needs: [build-windows, build-linux, build-macos]
     steps:
       - uses: actions/checkout@v3
-
       - name: Download Windows artifact
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
-          name: CSVtoJSON-windows
+          name: CSVtoJSON-Windows
           path: release/
-
       - name: Download Linux artifact
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
-          name: CSVtoJSON-linux
+          name: CSVtoJSON-Linux
           path: release/
-
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: CSVtoJSON-macOS
+          path: release/
       - name: Create GitHub Release
         uses: ncipollo/release-action@v1
         with:
           tag: ${{ github.ref_name }}
-          artifacts: release/CSVtoJSON.exe,release/CSVtoJSON
+          name: CSV→JSON App ${{ github.ref_name }}
+          artifacts: release/*
