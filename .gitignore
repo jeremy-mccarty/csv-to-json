@@ -1,17 +1,17 @@
-# Python cache
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Virtual environments
+# Virtual environment
 venv/
-env/
-.venv/
+.env/
+.env.bak/
 
-# PyInstaller build files
-build/
-dist/
-*.spec
+# PyInstaller
+/dist/
+/build/
+/*.spec
 
 # VSCode settings
 .vscode/
@@ -20,8 +20,8 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Logs
+# Log files
 *.log
 
 # GitHub Actions artifacts
-*.exe
+*.zip
