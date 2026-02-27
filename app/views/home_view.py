@@ -71,7 +71,7 @@ class HomeView(ttk.Frame):
         self.fields = tk.StringVar()
         self.fields.set("File Contents:")
         ttk.Label(csv_frame, textvariable=self.fields).grid(row=0, column=0, sticky="w")
-        self.csv_text_area = tk.Text(csv_frame, wrap="word")
+        self.csv_text_area = tk.Text(csv_frame, wrap="word", state="disabled")
         self.csv_text_area.grid(row=1, column=0, sticky="nsew")
 
         # CSV Scrollbar
@@ -89,7 +89,7 @@ class HomeView(ttk.Frame):
 
         # JSON Frame Label and Text Area
         ttk.Label(json_frame, text="Result Preview:").grid(row=0, column=0, sticky="w")
-        self.json_text_area = tk.Text(json_frame, wrap="word")
+        self.json_text_area = tk.Text(json_frame, wrap="word", state="disabled")
         self.json_text_area.grid(row=1, column=0, sticky="nsew")
 
         # JSON Scrollbar
@@ -102,7 +102,7 @@ class HomeView(ttk.Frame):
         # ---------------- Output log ----------------
         self.rowconfigure(6, weight=1)
         ttk.Label(self, text="Output Log:").grid(row=5, column=0, sticky="w")
-        self.log_text_area = tk.Text(self, wrap="word")
+        self.log_text_area = tk.Text(self, wrap="word", state="disabled")
         self.log_text_area.grid(row=6, column=0, columnspan=2, sticky="nsew")
 
     def select_csv(self):
@@ -134,13 +134,17 @@ class HomeView(ttk.Frame):
         self.fields.set(f"File Contents: {fields}")
         self.log(f"Opened {file_path}")
 
+        self.csv_text_area.configure(state="normal")
         self.csv_text_area.delete("1.0", tk.END)
         self.csv_text_area.insert(tk.END, contents)
+        self.csv_text_area.configure(state="disabled")
 
         # Preview the new .json
+        self.json_text_area.configure(state="normal")
         preview_json = json.dumps(data, indent=4)
         self.json_text_area.delete("1.0", tk.END)
         self.json_text_area.insert(tk.END, preview_json)
+        self.json_text_area.configure(state="disabled")
 
     def select_json(self):
         file_path = filedialog.asksaveasfilename(
@@ -171,5 +175,7 @@ class HomeView(ttk.Frame):
             self.log(f"Error converting CSV → JSON: {e}")
 
     def log(self, message):
+        self.log_text_area.configure(state="normal")
         self.log_text_area.insert(tk.END, message + "\n")
         self.log_text_area.see(tk.END)
+        self.log_text_area.configure(state="disabled")
