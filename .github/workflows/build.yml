@@ -3,7 +3,7 @@ name: Build & Release CSV→JSON App
 on:
   push:
     tags:
-      - 'v*'  # Trigger on version tags like v1.0.5
+      - 'v*'  # Trigger on version tags like v1.0.6
 
 jobs:
   build:
@@ -41,35 +41,38 @@ jobs:
       - name: Create release folder
         run: mkdir -p release
 
-      # ---------------- Linux build (AppImage) ----------------
+      # ---------------- Linux AppImage build ----------------
       - name: Build Linux AppImage
         if: runner.os == 'Linux'
         run: |
-          # Build with PyInstaller
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
 
-          # Prepare AppDir structure
+          # AppDir structure
           mkdir -p AppDir/usr/bin
           cp dist/CSVtoJSON AppDir/usr/bin/
 
-          # Minimal .desktop file
           mkdir -p AppDir/usr/share/applications
           echo "[Desktop Entry]
           Name=CSVtoJSON
           Exec=CSVtoJSON
+          Icon=CSVtoJSON
           Terminal=true
           Type=Application
           Categories=Utility;" > AppDir/usr/share/applications/CSVtoJSON.desktop
 
-          # Download linuxdeploy AppImage
+          # Icon from repo
+          mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps
+          cp assets/CSVtoJSON.png AppDir/usr/share/icons/hicolor/256x256/apps/
+
+          # Download linuxdeploy
           wget https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
           chmod +x linuxdeploy-x86_64.AppImage
 
-          # Create AppImage
+          # Build AppImage
           ./linuxdeploy-x86_64.AppImage --appdir AppDir --output appimage
           mv CSVtoJSON*.AppImage release/CSVtoJSON-linux.AppImage
 
-      # ---------------- Windows build (.exe) ----------------
+      # ---------------- Windows build ----------------
       - name: Build Windows executable
         if: runner.os == 'Windows'
         run: |
@@ -77,14 +80,14 @@ jobs:
           copy dist\CSVtoJSON.exe release\CSVtoJSON-Windows.exe
         shell: powershell
 
-      # ---------------- macOS build (.app/.binary) ----------------
+      # ---------------- macOS build ----------------
       - name: Build macOS executable
         if: runner.os == 'macOS'
         run: |
           pyinstaller --noconfirm --onefile --name CSVtoJSON app/main.py
           cp dist/CSVtoJSON release/CSVtoJSON-macOS
 
-      # ---------------- Upload artifacts ----------------
+      # ---------------- Upload artifact ----------------
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -129,4 +132,4 @@ jobs:
           name: CSV→JSON Release ${{ github.ref_name }}
           body: Automated release including Linux AppImage, Windows .exe, and macOS binary
           artifacts: release/*
-          token: ${{ secrets.GH_PAT }}  # Fine-grained token with Contents: Read & Write + Actions: Read & Write
+          token: ${{ secrets.GH_PAT }} # Fine-grained token with Contents: Read & Write + Actions: Read & Write
