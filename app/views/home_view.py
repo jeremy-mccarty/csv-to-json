@@ -122,7 +122,7 @@ class HomeView(ttk.Frame):
             return
 
         # Show the original csv
-        self.csv_path.set(shorten_path(file_path))
+        self.csv_path.set(file_path)
         self.log(f"Opened {file_path}")
 
         self.csv_text_area.delete("1.0", tk.END)
@@ -142,7 +142,7 @@ class HomeView(ttk.Frame):
             self.log("JSON file selection canceled")
             return
 
-        self.json_path.set(shorten_path(file_path))
+        self.json_path.set(file_path)
         self.log(f"Selected output JSON: {file_path}")
 
     def convert_csv_to_json(self):
@@ -164,11 +164,3 @@ class HomeView(ttk.Frame):
     def log(self, message):
         self.log_text_area.insert(tk.END, message + "\n")
         self.log_text_area.see(tk.END)
-
-
-def shorten_path(path, max_len=30):
-    if len(path) <= max_len:
-        return path
-    # Split so start + '...' + end fits in max_len
-    keep_len = (max_len - 3) // 2
-    return f"{path[:keep_len]}...{path[-keep_len:]}"

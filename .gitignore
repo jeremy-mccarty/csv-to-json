@@ -1,27 +1,30 @@
-# Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
+*.pyo
+*.pyd
+*.pyc
+*.so
 
 # Virtual environment
 venv/
 .env/
-.env.bak/
 
 # PyInstaller
-/dist/
-/build/
-/*.spec
+build/
+dist/
+*.spec
 
-# VSCode settings
+# AppImage / AppDir
+AppDir/
+*.AppImage
+
+# Release folder (binaries)
+release/
+
+# VS Code
 .vscode/
 
-# OS files
+# Other OS files
 .DS_Store
 Thumbs.db
-
-# Log files
-*.log
-
-# GitHub Actions artifacts
-*.zip
