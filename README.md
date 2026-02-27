@@ -1,5 +1,5 @@
 
-[![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)  
+[![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![Latest Release](https://img.shields.io/github/v/release/jeremy-mccarty/csv-to-json?logo=github&label=Release&color=blue)](https://github.com/jeremy-mccarty/csv-to-json/releases/latest)
 [![CI/CD](https://github.com/jeremy-mccarty/csv-to-json/actions/workflows/build.yml/badge.svg)](https://github.com/jeremy-mccarty/csv-to-json/actions/workflows/build.yml)
 
